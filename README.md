@@ -16,6 +16,50 @@ This project explains how to deploy a DNS sinkhole (Pi-hole) at home and access 
 
 A Raspberry Pi runs Pi-hole (port 53) and the Tailscale daemon. All devices (phones, laptops) connect to the Tailscale private network (tailnet). The Tailscale admin console is configured to override local DNS and force all tailnet devices to query the Raspberry Pi's Tailscale IP (`100.x.x.x`) for DNS resolution.
 
+```mermaid
+flowchart LR
+    subgraph clients["Client devices"]
+        laptop["Laptop<br/>Tailscale client"]
+        phone["Phone on mobile data<br/>Tailscale client"]
+        other["Other tailnet devices"]
+    end
+
+    subgraph tailnet["Tailscale tailnet (WireGuard)"]
+        coord["Tailscale control plane<br/>Global nameserver: 100.x.x.x<br/>Override local DNS: enabled"]
+    end
+
+    subgraph home["Home network - Raspberry Pi"]
+        tsd["tailscaled<br/>Tailscale IP 100.x.x.x"]
+        pihole["Pi-hole<br/>DNS listener on port 53"]
+        sink[["Sinkhole reply<br/>0.0.0.0 / ::"]]
+    end
+
+    upstream["Upstream DNS resolver"]
+    internet["Internet"]
+
+    laptop --> coord
+    phone --> coord
+    other --> coord
+    coord --> tsd
+    tsd --> pihole
+    pihole -->|domain on blocklist| sink
+    pihole -->|domain allowed| upstream
+    upstream --> internet
+    tsd -.->|optional: exit node<br/>all traffic via home| internet
+```
+
+### Traffic notes
+
+| Item | Value |
+| --- | --- |
+| Client DNS server | Raspberry Pi Tailscale IP, for example `100.x.x.x` |
+| Pi-hole DNS port | `53` (UDP and TCP) |
+| Local DNS override | "Override local DNS" enabled in the Tailscale DNS settings |
+| Optional exit node | Routes all client traffic through the home network, not only DNS |
+| Upstream resolver | Any public resolver configured during Pi-hole setup |
+
+The DNS query path is always `client -> tailnet -> Pi-hole`. The exit node path is separate: it tunnels general traffic, so it is optional and can be enabled per device.
+
 ## Tech Stack
 
 - **Hardware:** Raspberry Pi (Debian 13 "Trixie")
