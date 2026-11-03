@@ -95,6 +95,13 @@ The DNS query path is always `client -> tailnet -> Pi-hole`. The exit node path 
 - Devices connected to Tailscale will automatically drop ad requests into the sinkhole.
 - You can access the Pi-hole admin interface remotely at `http://<raspberry-tailscale-ip>/admin`.
 - Monitor logs in real-time on the Raspberry Pi: `tail -f /var/log/pihole/pihole.log`
+- Dynamic ad and telemetry domains need regex rules: see [DNS Regex Rules](docs/DNS_REGEX_RULES.md).
+
+## Resources
+
+- [DNS Regex Rules](docs/DNS_REGEX_RULES.md): ready-to-use regex filters for dynamic ad, tracking and telemetry domains, with false positive warnings and test commands.
+- [Roadmap](docs/ROADMAP.md): planned documentation work.
+- [Release Notes v1.0.0](docs/RELEASE_NOTES_v1.0.0.md): scope of the first documentation release.
 
 ## License
 
